@@ -1,0 +1,1095 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>DLD Toll Plaza Quiz</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#e9eef2; --panel:#ffffff; --panel2:#f2f6f8; --ink:#14212c; --muted:#5b6b77;
+    --line:#d3dde4; --navy:#102a3a; --navy2:#173d54; --amber:#e8a317; --amber-soft:#fdf3d7;
+    --green:#178a4c; --green-soft:#e2f4e9; --red:#c93a3a; --red-soft:#fbe7e7;
+    --accent:#0f6f8f; --accent-soft:#e1f0f5; --shadow:0 18px 45px rgba(16,42,58,.13);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0c141b; --panel:#14212c; --panel2:#1a2b38; --ink:#edf3f7; --muted:#a7b8c4;
+      --line:#2b3f4f; --navy:#0a1d2a; --navy2:#123247; --amber:#f0b429; --amber-soft:#3a2f10;
+      --green:#3ecf7f; --green-soft:#123324; --red:#ff7a72; --red-soft:#3d1c1c;
+      --accent:#4db8d6; --accent-soft:#12313f; --shadow:0 18px 45px rgba(0,0,0,.4);
+    }
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+    line-height:1.5;
+  }
+  button{font:inherit; cursor:pointer; min-height:44px}
+  button:focus-visible{outline:3px solid var(--amber); outline-offset:2px}
+  .wrap{max-width:760px;margin:0 auto;padding:20px 16px 48px}
+
+  /* ---------- header ---------- */
+  .hero{
+    background:linear-gradient(150deg,var(--navy) 0%,var(--navy2) 100%);
+    color:#fff;border-radius:20px;padding:26px 24px 22px;box-shadow:var(--shadow);
+    position:relative;overflow:hidden;
+  }
+  .hero::after{content:"";position:absolute;inset:auto -40px -70px auto;width:230px;height:230px;
+    border-radius:50%;background:rgba(232,163,23,.14)}
+  .kicker{font-family:"IBM Plex Mono",monospace;font-size:12px;letter-spacing:.14em;
+    text-transform:uppercase;color:#f5c04e;margin:0 0 8px}
+  .hero h1{margin:0;font-size:clamp(26px,6vw,38px);line-height:1.12;letter-spacing:-.01em;max-width:14ch}
+  .hero p.sub{margin:10px 0 0;color:#c7d8e2;max-width:52ch;font-size:15.5px}
+  .leds{display:flex;gap:8px;align-items:center;margin-top:18px;position:relative;z-index:1}
+  .led{width:11px;height:11px;border-radius:50%;background:#33566c;flex:none}
+  .led.on-g{background:#2fe07f;box-shadow:0 0 10px rgba(47,224,127,.8)}
+  .led.on-a{background:#ffb020;box-shadow:0 0 10px rgba(255,176,32,.8)}
+  .leds span{font-family:"IBM Plex Mono",monospace;font-size:11.5px;color:#9db8c8;margin-left:4px;letter-spacing:.06em}
+  .byline{display:inline-flex;align-items:center;gap:8px;margin-top:16px;position:relative;z-index:1;
+    font-family:"IBM Plex Mono",monospace;font-size:13px;font-weight:600;letter-spacing:.04em;
+    color:#231a02;background:var(--amber);border-radius:999px;padding:7px 14px}
+  .byline::before{content:"";width:8px;height:8px;border-radius:50%;background:#178a4c;flex:none}
+  .credit{font-weight:600;color:var(--ink)}
+  .result-credit{margin:18px 0 0;text-align:center;font-family:"IBM Plex Mono",monospace;
+    font-size:13px;font-weight:600;letter-spacing:.04em;color:var(--muted)}
+  .result-credit b{color:var(--ink)}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;position:relative;z-index:1}
+  .chip{font-family:"IBM Plex Mono",monospace;font-size:12.5px;padding:6px 11px;border-radius:999px;
+    border:1px solid rgba(255,255,255,.28);color:#e8f1f6;background:rgba(255,255,255,.06)}
+
+  /* ---------- panels ---------- */
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:20px;
+    box-shadow:var(--shadow);padding:24px;margin-top:18px}
+  .panel h2{margin:0 0 6px;font-size:21px;letter-spacing:-.01em}
+  .panel .lede{margin:0;color:var(--muted);font-size:15px}
+  .topics{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:18px 0 4px}
+  .topic{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:13px 15px}
+  .topic b{display:block;font-size:14.5px;margin-bottom:2px}
+  .topic span{font-size:13px;color:var(--muted);line-height:1.45;display:block}
+  .topic .tag{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.1em;
+    text-transform:uppercase;color:var(--accent);margin-bottom:5px}
+  @media (max-width:540px){.topics{grid-template-columns:1fr}.panel{padding:20px 18px}.hero{padding:22px 20px 20px}}
+
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;border:none;
+    border-radius:13px;padding:13px 22px;font-weight:600;font-size:16px;
+    background:var(--amber);color:#231a02;transition:transform .12s ease,filter .12s ease}
+  .btn:hover{filter:brightness(1.05)}
+  .btn:active{transform:translateY(1px)}
+  .btn.block{width:100%;margin-top:18px;padding:15px 22px;font-size:17px}
+  .btn.secondary{background:var(--panel2);color:var(--ink);border:1px solid var(--line)}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+  .hint{font-size:13px;color:var(--muted);text-align:center;margin:12px 0 0}
+  kbd{font-family:"IBM Plex Mono",monospace;font-size:11.5px;background:var(--panel2);
+    border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:1px 6px}
+
+  /* ---------- quiz ---------- */
+  .hidden{display:none !important}
+  .qmeta{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+  .qcount{font-family:"IBM Plex Mono",monospace;font-size:13px;color:var(--muted);letter-spacing:.04em}
+  .qcount b{color:var(--ink)}
+  .scorepill{font-family:"IBM Plex Mono",monospace;font-size:12.5px;background:var(--accent-soft);
+    color:var(--accent);border-radius:999px;padding:5px 12px;font-weight:600}
+  .bar{height:9px;border-radius:99px;background:var(--panel2);border:1px solid var(--line);
+    margin:14px 0 20px;overflow:hidden}
+  .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--green));
+    border-radius:99px;transition:width .35s ease}
+  .cat{font-family:"IBM Plex Mono",monospace;font-size:11.5px;letter-spacing:.13em;text-transform:uppercase;
+    color:var(--accent);margin:0 0 8px}
+  .question{font-size:clamp(19px,4.6vw,23px);font-weight:600;line-height:1.35;margin:0 0 18px;letter-spacing:-.005em}
+  .question code,.opt code,.explain code,.review code{
+    font-family:"IBM Plex Mono",monospace;font-size:.88em;background:var(--panel2);
+    border:1px solid var(--line);border-radius:6px;padding:1px 6px;white-space:nowrap}
+  .opts{display:grid;gap:10px}
+  .opt{display:flex;gap:13px;align-items:flex-start;text-align:left;width:100%;
+    background:var(--panel);border:1.5px solid var(--line);border-radius:14px;
+    padding:14px 16px;font-size:15.5px;color:var(--ink);line-height:1.45;
+    transition:border-color .12s ease,background .12s ease}
+  .opt:hover:not(:disabled){border-color:var(--accent);background:var(--accent-soft)}
+  .opt .letter{flex:none;width:28px;height:28px;border-radius:9px;display:grid;place-items:center;
+    font-family:"IBM Plex Mono",monospace;font-weight:600;font-size:13.5px;
+    background:var(--panel2);border:1px solid var(--line);margin-top:1px}
+  .opt .mark{margin-left:auto;flex:none;font-weight:700;font-size:17px;line-height:1.4}
+  .opt.correct{border-color:var(--green);background:var(--green-soft)}
+  .opt.correct .letter{background:var(--green);border-color:var(--green);color:#fff}
+  .opt.correct .mark{color:var(--green)}
+  .opt.wrong{border-color:var(--red);background:var(--red-soft)}
+  .opt.wrong .letter{background:var(--red);border-color:var(--red);color:#fff}
+  .opt.wrong .mark{color:var(--red)}
+  .opt:disabled{cursor:default;opacity:1}
+  .opt.dim{opacity:.55}
+
+  .explain{margin-top:16px;border-radius:14px;padding:15px 17px;font-size:14.5px;line-height:1.55;
+    border:1px solid var(--line);background:var(--panel2)}
+  .explain.good{border-color:var(--green);background:var(--green-soft)}
+  .explain.bad{border-color:var(--red);background:var(--red-soft)}
+  .explain b.verdict{display:block;margin-bottom:3px;font-size:15px}
+  .explain.good b.verdict{color:var(--green)}
+  .explain.bad b.verdict{color:var(--red)}
+  .qfoot{display:flex;justify-content:flex-end;margin-top:18px}
+  .qfoot .btn{min-width:170px}
+  @media (max-width:540px){.qfoot .btn{width:100%}}
+
+  /* ---------- results ---------- */
+  .result-top{text-align:center;padding:6px 0 2px}
+  .ring{width:132px;height:132px;margin:4px auto 12px;position:relative}
+  .ring svg{transform:rotate(-90deg)}
+  .ring .track{stroke:var(--panel2)}
+  .ring .prog{stroke:var(--green);stroke-linecap:round;transition:stroke-dashoffset .8s ease}
+  .ring .num{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+  .ring .num b{font-size:34px;line-height:1;letter-spacing:-.02em}
+  .ring .num span{font-size:12.5px;color:var(--muted);font-family:"IBM Plex Mono",monospace}
+  .verdict-line{font-size:20px;font-weight:700;margin:0}
+  .verdict-sub{color:var(--muted);margin:6px auto 0;max-width:46ch;font-size:15px}
+  .result-actions{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:20px}
+  .result-actions .btn{flex:1 1 200px;max-width:300px}
+  .copied{font-size:13.5px;color:var(--green);font-weight:600;text-align:center;margin:12px 0 0;min-height:20px}
+
+  .review{margin-top:26px}
+  .review h3{font-size:17px;margin:0 0 4px}
+  .review .sub{color:var(--muted);font-size:13.5px;margin:0 0 14px}
+  .ritem{border:1px solid var(--line);border-radius:14px;padding:15px 17px;margin-bottom:10px;background:var(--panel)}
+  .ritem .rq{font-weight:600;font-size:15px;line-height:1.45;margin:0 0 9px}
+  .ritem .rq .n{font-family:"IBM Plex Mono",monospace;color:var(--muted);font-weight:500;font-size:13px;margin-right:7px}
+  .rans{font-size:14px;line-height:1.55;margin:0}
+  .rans .yours-bad{color:var(--red);font-weight:600}
+  .rans .yours-good{color:var(--green);font-weight:600}
+  .rans .right{color:var(--green);font-weight:600}
+  .ritem .why{font-size:13.5px;color:var(--muted);margin:8px 0 0;line-height:1.55}
+  .badge{display:inline-block;font-family:"IBM Plex Mono",monospace;font-size:11px;font-weight:600;
+    letter-spacing:.07em;text-transform:uppercase;border-radius:999px;padding:3px 10px;margin-left:8px;vertical-align:2px}
+  .badge.ok{background:var(--green-soft);color:var(--green)}
+  .badge.no{background:var(--red-soft);color:var(--red)}
+
+  footer{margin-top:22px;text-align:center;color:var(--muted);font-size:13px;line-height:1.6}
+  footer .mono{font-family:"IBM Plex Mono",monospace;font-size:12px}
+  @media (prefers-reduced-motion:reduce){*{transition:none !important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <p class="kicker">Digital Logic Design · Spartan-3 FPGA · Verilog</p>
+    <h1>Automated Toll Plaza Controller</h1>
+    <p class="sub">How well do you know the final design? Fifty-two questions on the single-file 19-module top_toll_plaza: the s0–s5 FSM, CSL / NSL / OPL, switches, fees and coins, synchronizer–debouncer–L2P, clock timing maths, BCD display, the seg {a..g} UCF trap, ISE lab steps, worked test cases, and demo troubleshooting — ready for any question sir might ask.</p>
+    <div><span class="byline">Designed &amp; Developed by Harris</span></div>
+    <div class="leds" aria-hidden="true">
+      <span class="led on-g"></span><span class="led"></span><span class="led on-a"></span>
+      <span class="led"></span><span class="led"></span><span class="led on-g"></span>
+      <span>LD0 GATE · LD1 ALARM · LD[7:5] STATE</span>
+    </div>
+    <div class="chips">
+      <span class="chip">52 questions</span>
+      <span class="chip">~9 minutes</span>
+      <span class="chip">Instant explanations</span>
+      <span class="chip">No sign-up</span>
+    </div>
+  </header>
+
+  <!-- START -->
+  <section class="panel" id="startScreen">
+    <h2>Before you start</h2>
+    <p class="lede">One question at a time. You will see the correct answer and a short explanation after every pick, then a full review with your score at the end.</p>
+    <div class="topics">
+      <div class="topic"><span class="tag">Control</span><b>The s0–s5 FSM</b><span>State order and conditions: arrive, insert, enough, timer == 3, timer == 1.</span></div>
+      <div class="topic"><span class="tag">Board</span><b>Switches, buttons, LEDs</b><span>SW[1:0] vehicle, SW[3:2] coin, SW4 display mode, LD0 gate, LD1 alarm, LD[7:5] state.</span></div>
+      <div class="topic"><span class="tag">Architecture</span><b>CSL / NSL / OPL</b><span>Control vs datapath, Moore vs Mealy outputs, and the alarm flag.</span></div>
+      <div class="topic"><span class="tag">Buttons</span><b>Synchronizer, debouncer, L2P</b><span>Metastability, the 8-state debouncer, one press = one pulse, reset_conditioner.</span></div>
+      <div class="topic"><span class="tag">Timing</span><b>Clock maths</b><span>499999 = 10 ms tick, 12499 scan, 49999999 = 1 s, and the LAST + 1 rule.</span></div>
+      <div class="topic"><span class="tag">Datapath &amp; display</span><b>Money, BCD, segments</b><span>Revenue += fee, change, mod-100 display, seg {a..g} active-low.</span></div>
+      <div class="topic"><span class="tag">Pins &amp; tools</span><b>UCF and Xilinx ISE</b><span>The segment-order trap, 33 constrained signals, top module, lab steps to bitstream.</span></div>
+      <div class="topic"><span class="tag">Demo</span><b>Test cases &amp; troubleshooting</b><span>Bike 5, Car 10+5, Van 20, Van 20+10, Truck 50 — and what to check when the demo misbehaves.</span></div>
+    </div>
+    <button class="btn block" id="startBtn" type="button">Start the quiz →</button>
+    <p class="hint">Tip: you can also answer with keys <kbd>1</kbd>–<kbd>4</kbd> or <kbd>A</kbd>–<kbd>D</kbd>.</p>
+  </section>
+
+  <!-- QUIZ -->
+  <section class="panel hidden" id="quizScreen" aria-live="polite">
+    <div class="qmeta">
+      <span class="qcount">Question <b id="qNow">1</b> of <b id="qTotal">52</b></span>
+      <span class="scorepill" id="scorePill">Score 0</span>
+    </div>
+    <div class="bar" role="progressbar" aria-label="Quiz progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="barWrap">
+      <i id="barFill"></i>
+    </div>
+    <p class="cat" id="qCat"></p>
+    <h2 class="question" id="qText"></h2>
+    <div class="opts" id="opts"></div>
+    <div class="explain hidden" id="explain"></div>
+    <div class="qfoot">
+      <button class="btn hidden" id="nextBtn" type="button">Next question →</button>
+    </div>
+  </section>
+
+  <!-- RESULTS -->
+  <section class="panel hidden" id="resultScreen">
+    <div class="result-top">
+      <div class="ring" aria-hidden="true">
+        <svg width="132" height="132" viewBox="0 0 132 132">
+          <circle class="track" cx="66" cy="66" r="58" fill="none" stroke-width="11"/>
+          <circle class="prog" id="ringProg" cx="66" cy="66" r="58" fill="none" stroke-width="11"
+                  stroke-dasharray="364.4" stroke-dashoffset="364.4"/>
+        </svg>
+        <div class="num"><b id="scoreBig">0/52</b><span id="scorePct">0%</span></div>
+      </div>
+      <p class="verdict-line" id="verdictLine"></p>
+      <p class="verdict-sub" id="verdictSub"></p>
+    </div>
+    <div class="result-actions">
+      <button class="btn" id="restartBtn" type="button">↻ Retake the quiz</button>
+      <button class="btn secondary" id="copyBtn" type="button">Copy my score</button>
+    </div>
+    <p class="copied" id="copiedMsg" role="status"></p>
+    <p class="result-credit">Quiz designed &amp; developed by <b>Harris</b></p>
+
+    <div class="review">
+      <h3>Answer review</h3>
+      <p class="sub">Every question, your pick, and the correct answer.</p>
+      <div id="reviewList"></div>
+    </div>
+  </section>
+
+  <footer>
+    <span class="credit">Designed &amp; Developed by Harris</span><br>
+    <span class="mono">top_toll_plaza · control_fsm · datapath · synchronizer · debouncer · l2p · sevenseg_driver</span><br>
+    Based on the final top_toll_plaza design — 19 modules, one Verilog file, Spartan-3.
+  </footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  var QUESTIONS = [
+    {
+      cat: "The 6-state FSM · s0–s5",
+      q: "What is the correct order of the six states (s0 to s5) in one normal, fully-paid transaction?",
+      opts: [
+        "s0 WAIT_VEHICLE → s1 CLASSIFY → s2 WAIT_PAYMENT → s3 CHECK_FEE → s4 OPEN_GATE → s5 RETURN_CHANGE, then back to s0",
+        "s0 WAIT_VEHICLE → s2 WAIT_PAYMENT → s1 CLASSIFY → s4 OPEN_GATE → s3 CHECK_FEE → s5 RETURN_CHANGE",
+        "s1 CLASSIFY → s0 WAIT_VEHICLE → s3 CHECK_FEE → s2 WAIT_PAYMENT → s5 RETURN_CHANGE → s4 OPEN_GATE",
+        "s0 WAIT_VEHICLE → s1 CLASSIFY → s3 CHECK_FEE → s2 WAIT_PAYMENT → s5 RETURN_CHANGE → s4 OPEN_GATE"
+      ],
+      ans: 0,
+      why: "Vehicle arrives (s0), its class is saved (s1), payment is collected (s2), the fee is checked (s3), the gate opens (s4), change is shown (s5) — then the machine is ready for the next vehicle at s0."
+    },
+    {
+      cat: "The 6-state FSM · s0–s5",
+      q: "Which condition moves the FSM out of each waiting state?",
+      opts: [
+        "s0 waits for insert, s2 waits for arrive, s4 waits for enough",
+        "s0 waits for arrive (BTN0 pulse), s2 waits for insert (BTN1 pulse), s3 decides on enough, s4 and s5 wait for the 1-second timer pulses",
+        "Every state waits for a button press",
+        "s0, s2, s4 and s5 all move on automatically after one clock cycle"
+      ],
+      ans: 1,
+      why: "In control_fsm: s0 → s1 when arrive is 1, s2 → s3 when insert is 1, s3 → s4 if enough else back to s2, and s4/s5 leave only when p_1s comes with the right timer value."
+    },
+    {
+      cat: "The 6-state FSM · s0–s5",
+      q: "s1 CLASSIFY and s3 CHECK_FEE each last only one clock cycle (about 20 ns). Why is that enough?",
+      opts: [
+        "Because the display cannot show those states",
+        "To save power on the FPGA",
+        "Each does one quick job: s1 saves the vehicle class (load_class), and s3 reads the comparator result enough = (paid >= fee), which is combinational — its answer is ready immediately, no waiting needed",
+        "Because the board clock stops in those states"
+      ],
+      ans: 2,
+      why: "s1 → s2 and the s3 decision are automatic in the NSL. Saving a register value and reading a combinational comparator both finish in a single cycle, so the FSM does not wait there."
+    },
+    {
+      cat: "The 6-state FSM · s0–s5",
+      q: "A Car (fee 15) has paid only 10, so in s3 enough is 0. What happens?",
+      opts: [
+        "The gate opens anyway and 5 is recorded as debt",
+        "The transaction is cancelled and the 10 is cleared",
+        "The machine stays in s3 until reset is pressed",
+        "The FSM goes back to s2 WAIT_PAYMENT, the alarm LED (LD1) turns ON, and the 10 stays saved — the driver just adds more money"
+      ],
+      ans: 3,
+      why: "s3 with enough = 0 goes back to s2, and the datapath sets the alarm flag. paid is not cleared, so one more coin of 5 or 10 tops it up to 15 or 20 and the gate can open."
+    },
+    {
+      cat: "The 6-state FSM · s0–s5",
+      q: "How exactly does the FSM know the 4 seconds of s4 OPEN_GATE are finished?",
+      opts: [
+        "When p_1s (the 1-second pulse) arrives while timer == 3 — the timer has counted 0, 1, 2, 3, so 4 full seconds have passed, and the FSM moves to s5",
+        "When timer reaches 4",
+        "After 4 clock cycles",
+        "When the driver presses BTN1 again"
+      ],
+      ans: 0,
+      why: "The NSL says: s4 → s5 if (p_1s && timer == 3). timer starts at 0 and goes up by 1 every second, so the pulse that arrives with timer == 3 is the 4th second — the gate time is exact 4.000 s."
+    },
+    {
+      cat: "The 6-state FSM · s0–s5",
+      q: "And how does s5 RETURN_CHANGE end after exactly 2 seconds?",
+      opts: [
+        "When timer reaches 2 and any button is pressed",
+        "When p_1s arrives while timer == 1 — timer counted 0 then 1, so 2 full seconds passed; the FSM returns to s0 and clear_payment wipes paid back to 0",
+        "After 2 clock cycles",
+        "When SW4 is flipped to statistics mode"
+      ],
+      ans: 1,
+      why: "s5 → s0 if (p_1s && timer == 1). At that same moment clear_payment = (cs == s5) && p_1s && (timer == 1) clears the paid register, so the next vehicle starts from zero."
+    },
+    {
+      cat: "The 6-state FSM · s0–s5",
+      q: "What are the LD[7:5] state codes for s0 to s5?",
+      opts: [
+        "001, 010, 011, 100, 101, 110",
+        "000 for every state except s4, which shows 111",
+        "000, 001, 010, 011, 100, 101 — plain binary counting",
+        "101, 100, 011, 010, 001, 000 — counting down"
+      ],
+      ans: 2,
+      why: "localparam s0 = 3'd0 up to s5 = 3'd5, and led[7:5] = state. So while the gate is open you see 100, and during change 101 — very handy while debugging the demo."
+    },
+    {
+      cat: "The 6-state FSM · s0–s5",
+      q: "The state register is 3 bits, so codes 110 and 111 also exist but are not real states. What if the FSM ever lands in one?",
+      opts: [
+        "It gets stuck there forever",
+        "The gate opens twice as fast",
+        "Nothing is written for them, so the behaviour is unknown",
+        "The default case in the NSL sends it back to s0 WAIT_VEHICLE — the machine recovers instead of hanging"
+      ],
+      ans: 3,
+      why: "6 states need 3 bits (2 bits give only 4 codes). The default: ns = s0 line is a safety net: an illegal code like 110 returns to s0 on the next clock edge."
+    },
+    {
+      cat: "Fees, coins & switches",
+      q: "Which fee table is correct? SW[1:0] selects the vehicle.",
+      opts: [
+        "00 = Bike Rs.5 · 01 = Car Rs.15 · 10 = Van Rs.25 · 11 = Truck Rs.40",
+        "00 = Bike Rs.10 · 01 = Car Rs.20 · 10 = Van Rs.30 · 11 = Truck Rs.50",
+        "00 = Bike Rs.5 · 01 = Car Rs.10 · 10 = Van Rs.20 · 11 = Truck Rs.40",
+        "00 = Truck Rs.40 · 01 = Van Rs.25 · 10 = Car Rs.15 · 11 = Bike Rs.5"
+      ],
+      ans: 0,
+      why: "toll_mux decodes the saved class: 00 → 5 (Bike), 01 → 15 (Car), 10 → 25 (Van), 11 → 40 (Truck)."
+    },
+    {
+      cat: "Fees, coins & switches",
+      q: "How does paying work on the board?",
+      opts: [
+        "SW[3:2] types the exact amount and BTN0 confirms it",
+        "SW[3:2] selects the coin/note value (00 = 5, 01 = 10, 10 = 20, 11 = 50) and each press of BTN1 adds that value once to the paid register",
+        "Each BTN1 press adds a fixed 10, and SW[3:2] selects the vehicle",
+        "Holding BTN1 down makes the amount count up until you release it"
+      ],
+      ans: 1,
+      why: "payment_mux turns SW[3:2] into 5/10/20/50, and add_payment adds it to paid — like putting notes into a machine, one press at a time. Select the coin first, then press BTN1."
+    },
+    {
+      cat: "Fees, coins & switches",
+      q: "What do SW[1:0], SW[3:2] and SW4 each control? (SW[7:5] are not used.)",
+      opts: [
+        "SW[1:0] coin · SW[3:2] vehicle · SW4 reset",
+        "SW[1:0] brightness · SW[3:2] gate speed · SW4 alarm mute",
+        "SW[1:0] vehicle class · SW[3:2] coin value · SW4 display mode: 0 = fee | paid (or change), 1 = vehicles | revenue statistics",
+        "All five switches together form the fee value"
+      ],
+      ans: 2,
+      why: "In top_toll_plaza: vehicle_sel = sw[1:0], coin_sel = sw[3:2], and display_mux mode = sw[4]. SW4 only changes what the display shows — it never stops the FSM."
+    },
+    {
+      cat: "Fees, coins & switches",
+      q: "Which button does what?",
+      opts: [
+        "BTN0 inserts coin · BTN1 vehicle arrives · BTN3 opens gate",
+        "BTN0 reset · BTN1 vehicle arrives · BTN3 inserts coin",
+        "BTN0, BTN1 and BTN3 all do the same job in different states",
+        "BTN0 = vehicle arrived (arrive) · BTN1 = insert coin (insert) · BTN3 = reset. BTN2 is not used"
+      ],
+      ans: 3,
+      why: "BTN0 and BTN1 go through button_process to make the arrive and insert pulses. BTN3 goes to reset_conditioner. BTN2 is wired in the UCF but the code never uses it."
+    },
+    {
+      cat: "Fees, coins & switches",
+      q: "What do the LEDs show?",
+      opts: [
+        "LD0 = gate open · LD1 = alarm (paisay kam hain) · LD[7:5] = state number 000 to 101 · LD[4:2] always OFF",
+        "LD0 = alarm · LD1 = gate · LD[7:5] = fee in binary",
+        "LD0–LD7 together show revenue as an 8-bit binary number",
+        "LD0 = power · LD1 = clock · LD[4:2] = state number"
+      ],
+      ans: 0,
+      why: "assign led[0] = gate_open, led[1] = underpaid, led[4:2] = 3'b000, led[7:5] = state. So LD[4:2] being dark is normal, not a fault."
+    },
+    {
+      cat: "Fees, coins & switches",
+      q: "With SW4 = 0, what do the left two and right two display digits show?",
+      opts: [
+        "Left = revenue, right = vehicles, always",
+        "In s0: 00 | 00. During a transaction: fee | paid. In s5: fee | change",
+        "Left = change, right = fee, always",
+        "Both sides show the state number"
+      ],
+      ans: 1,
+      why: "display_mux: mode 0 and state s0 gives 0 | 0; otherwise left = fee and right = paid, except in s5 where right = change so the driver sees the money coming back."
+    },
+    {
+      cat: "Fees, coins & switches",
+      q: "With SW4 = 1, what does the display show?",
+      opts: [
+        "fee | change",
+        "paid | fee",
+        "vehicles | revenue — the total count and total earning (kul hisaab), in any state",
+        "The display turns off to save power"
+      ],
+      ans: 2,
+      why: "mode = 1 in display_mux picks left = vehicles, right = revenue, whatever state the FSM is in. Flip SW4 back to 0 to see the live transaction again."
+    },
+    {
+      cat: "Fees, coins & switches",
+      q: "Why is the vehicle class saved in a register during s1, instead of reading SW[1:0] all the time?",
+      opts: [
+        "To save electricity by turning the switches off",
+        "Switches can only be read once per second",
+        "So the fee can be shown on the LEDs instead",
+        "So that moving SW[1:0] later — for example setting up the next vehicle — cannot change this vehicle's fee in the middle of the transaction"
+      ],
+      ans: 3,
+      why: "load_class in s1 copies vehicle_sel into class_cs, and toll_mux makes the fee from class_cs. The coin is the opposite: it is read live from SW[3:2], so select the coin before pressing BTN1."
+    },
+    {
+      cat: "Architecture · CSL / NSL / OPL",
+      q: "In this code every FSM is written in three parts: CSL, NSL, OPL. What does each part do?",
+      opts: [
+        "CSL stores the current state in flip-flops (cs <= ns on the clock edge) · NSL decides the next state combinationally · OPL makes the outputs mostly from the current state",
+        "CSL makes outputs · NSL stores state · OPL decides next state",
+        "CSL is the clock · NSL is the reset · OPL is the display",
+        "They are just comments with no fixed meaning"
+      ],
+      ans: 0,
+      why: "This is the course SMD style: NSL decides (agli state kya hogi?), CSL stores (sirf yahi clock pe chalta hai), OPL shows (outputs banata hai). The current state feeds back from CSL to NSL and OPL."
+    },
+    {
+      cat: "Architecture · CSL / NSL / OPL",
+      q: "Why is the design split into control_fsm and datapath?",
+      opts: [
+        "Verilog does not allow maths and states in one module",
+        "control_fsm decides WHEN things happen (the 6 states and strobes like add_payment, accept); datapath does the hisaab — it keeps paid, revenue, vehicles, timer registers and the muxes, adders, comparator. Each part stays small and easy to test",
+        "So the design can run on two FPGAs at once",
+        "To use up more logic cells of the Spartan-3"
+      ],
+      ans: 1,
+      why: "Control = faisla kab karna hai, datapath = hisaab. The FSM only sends one-cycle strobes; the datapath registers and arithmetic do the money work. Mixing them makes one huge, buggy always block."
+    },
+    {
+      cat: "Architecture · CSL / NSL / OPL",
+      q: "gate_open = (cs == s4) is a Moore output, but add_payment = (cs == s2) && insert is Mealy. What is the difference?",
+      opts: [
+        "Moore outputs need a clock, Mealy outputs do not",
+        "Moore means 6 states, Mealy means fewer states",
+        "A Moore output depends only on the current state — the gate is open simply because we are in s4. A Mealy output depends on state AND input — the coin is added only if we are in s2 AND the insert pulse comes",
+        "Mealy outputs depend only on the state; Moore outputs depend on inputs"
+      ],
+      ans: 2,
+      why: "Moore: output = f(state). Mealy: output = f(state, inputs). This design is mixed: gate_open, load_class and timer_enable are Moore; add_payment and accept = (cs == s3) && enough are Mealy strobes."
+    },
+    {
+      cat: "Architecture · CSL / NSL / OPL",
+      q: "The alarm output underpaid is neither pure Moore nor pure Mealy. Why?",
+      opts: [
+        "Because it is connected to an LED",
+        "Because it uses the clock",
+        "Because LD1 is active-low",
+        "It is a registered flag (alarm_cs) in the datapath: it is set when s3 finds paid < fee and cleared on the next coin, on accept, or in s0 — so in the same state s2 it can be ON or OFF depending on history"
+      ],
+      ans: 3,
+      why: "A Moore output would be fixed for state s2. The alarm remembers the failed check while the machine waits in s2 for more money — that memory makes it a flag, not a pure state output."
+    },
+    {
+      cat: "Architecture · CSL / NSL / OPL",
+      q: "The whole design is one file, top_toll_plaza.v. How many modules are in it, and what does the top module itself do?",
+      opts: [
+        "19 modules. top_toll_plaza does no calculation — it only connects 10 instances (reset, clocks, timer, 2 button circuits, control, datapath, display mux, display driver) with wires, and only it touches the board pins",
+        "6 modules, and the top module does all the maths",
+        "19 modules, and the top module contains the FSM",
+        "1 module — everything is in a single always block"
+      ],
+      ans: 0,
+      why: "19 modules: 1 top + 18 small blocks. Some are reused — adder8 three times, clock_generator, button_process and binary_to_bcd2 twice each. Code is written once, copies are instantiated."
+    },
+    {
+      cat: "Architecture · CSL / NSL / OPL",
+      q: "In the RTL, clock blocks use <= (non-blocking) and combinational blocks use = (blocking). Why?",
+      opts: [
+        "It is only a style choice, both behave the same",
+        "<= makes all flip-flops read the old values and update together on the clock edge, like real hardware; = in combinational logic works line by line, immediately. Using the wrong one is a classic bug",
+        "<= is faster to synthesize",
+        "= cannot be used inside always blocks"
+      ],
+      ans: 1,
+      why: "With a <= b and b <= a the values swap, because both read the old values first. With = they would become equal. Rule: clock block me <=, combinational block me =."
+    },
+    {
+      cat: "Buttons · synchronizer, debouncer, L2P",
+      q: "What does the synchronizer (two flip-flops q1, q2) protect against?",
+      opts: [
+        "Button bounce",
+        "The display flickering",
+        "Metastability: a button can change exactly at a clock edge and leave a flip-flop confused — na saaf 0, na saaf 1 (adhoora signal). The first flip-flop gets a full cycle to settle, so the second always passes a clean value. Cost: only 40 ns delay",
+        "Revenue overflow"
+      ],
+      ans: 2,
+      why: "Buttons are asynchronous — insaan dabata hai, clock apni marzi se chalta hai. Two flip-flops in a chain make the signal safe for the clock domain before the debouncer sees it."
+    },
+    {
+      cat: "Buttons · synchronizer, debouncer, L2P",
+      q: "How does the 8-state debouncer (s0–s7) decide a press is real?",
+      opts: [
+        "It counts 8 button presses",
+        "It waits for BTN3",
+        "It samples the button once and trusts it",
+        "The signal must stay HIGH through 3 ticks of p_10ms (states s1 → s2 → s3 → s4, about 20–30 ms stable) before dout goes 1; if it falls back to 0 at any point, it returns to s0 — that was bounce. Release is checked the same way in s5–s7"
+      ],
+      ans: 3,
+      why: "Real contacts bounce 1,0,1,0 for milliseconds. dout = 1 only in s4–s7, after roughly 20–30 ms of stable HIGH. That is why a very light, quick tap can be missed — it is the debouncer doing its job, not a bug."
+    },
+    {
+      cat: "Buttons · synchronizer, debouncer, L2P",
+      q: "The debouncer output is a LEVEL (stays 1 while held). Why is the l2p (level-to-pulse) module needed after it?",
+      opts: [
+        "L2P turns one press into exactly one short pulse and then locks out (s2) until the button is released — so holding BTN1 adds the coin once, not hundreds of times",
+        "L2P makes the button signal louder",
+        "L2P converts the coin value to BCD",
+        "Without L2P the display would not multiplex"
+      ],
+      ans: 0,
+      why: "button_process = synchronizer + debouncer + l2p. Debouncer + L2P together give: ek press = ek count. In l2p, s1 is the pulse state and s2 waits for release before it can fire again."
+    },
+    {
+      cat: "Buttons · synchronizer, debouncer, L2P",
+      q: "In button_process, the final line is assign pulse = pout & p_10ms. Why AND them?",
+      opts: [
+        "To make the pulse longer",
+        "pout stays 1 for up to about 10 ms (until the next p_10ms tick), but p_10ms is high for only 1 clock cycle — ANDing them makes the final arrive/insert pulse exactly 1 cycle (20 ns) long, so the FSM sees it exactly once",
+        "To connect the button to the clock pin",
+        "AND is needed because OR is not allowed in Verilog"
+      ],
+      ans: 1,
+      why: "The FSM samples inputs on clock edges. A 1-cycle pulse is seen on exactly one edge: one state change, one coin added. A long level could be seen on many edges."
+    },
+    {
+      cat: "Buttons · synchronizer, debouncer, L2P",
+      q: "What does reset_conditioner do with BTN3?",
+      opts: [
+        "It debounces BTN3 like the other buttons and makes a pulse",
+        "It delays reset by 4 seconds",
+        "Reset turns ON immediately when BTN3 is pressed (asynchronous), but turns OFF cleanly only after the button has been released and stable low for about 20 ms (999999 + 1 = 1,000,000 cycles) — so all flip-flops leave reset together, without bounce",
+        "It resets only the display"
+      ],
+      ans: 2,
+      why: "Async assert, clean release. While rst is 1, every module is forced to its start value: FSM to s0, paid/revenue/vehicles/timer/alarm to 0, display 00 | 00. Press BTN3 first after programming the board."
+    },
+    {
+      cat: "Buttons · synchronizer, debouncer, L2P",
+      q: "If the debouncer and L2P were removed and BTN1 wired straight to the FSM, what would go wrong in the demo?",
+      opts: [
+        "Nothing — buttons give clean signals",
+        "The gate would open for 8 seconds",
+        "The display would show revenue in binary",
+        "One press bounces for milliseconds = tens of thousands of 20 ns clock cycles, so one press could add the coin many times and overcharge the driver; holding the button would also keep adding"
+      ],
+      ans: 3,
+      why: "At 50 MHz the circuit is far faster than the bouncing metal contacts. Synchronizer + debouncer + L2P collapse all that bouncing into exactly one pulse per press."
+    },
+    {
+      cat: "Clock & timing maths",
+      q: "The board clock is 50 MHz. What is one clock cycle, and what is the LAST + 1 rule in this design?",
+      opts: [
+        "One cycle = 20 ns. A counter that counts 0 to LAST has LAST + 1 values, so time = (LAST + 1) / 50,000,000 seconds",
+        "One cycle = 50 ns, and time = LAST / 50",
+        "One cycle = 20 µs, and LAST is the time in seconds",
+        "One cycle = 1 ns, and counters start at 1"
+      ],
+      ans: 0,
+      why: "Period = 1 / 50 MHz = 20 ns. Off-by-one is the classic trap: LAST is the last value counted, not the number of cycles. Cycles = LAST + 1."
+    },
+    {
+      cat: "Clock & timing maths",
+      q: "DEBOUNCE_LAST = 499999. What pulse does that make, and what is it used for?",
+      opts: [
+        "499,999 cycles = about 10 ms, used for the display",
+        "The counter counts 500,000 cycles (0 to 499999) = 10 ms, giving p_10ms — the tick the debouncer and L2P use to check button stability",
+        "499999 seconds, used for the gate",
+        "A 50 MHz pulse, used as the main clock"
+      ],
+      ans: 1,
+      why: "500,000 × 20 ns = 10 ms. clock_generator pulses cout for 1 cycle when cs == LAST. Saying '499,999 count = 10 ms' is wrong — 499999 is the last value, 500,000 cycles make the 10 ms."
+    },
+    {
+      cat: "Clock & timing maths",
+      q: "SCAN_LAST = 12499 and SECOND_LAST = 49999999. What do they give?",
+      opts: [
+        "Scan: 12,499 cycles per digit. Second: 49,999,999 cycles = just under 1 second, so the gate is slightly short",
+        "Both give 1 second",
+        "Scan: 12,500 cycles = 0.25 ms per digit (each digit refreshed 1,000 times per second). Second: 50,000,000 cycles = exactly 1 s pulse p_1s for the gate/change timers",
+        "Scan: 0.25 s per digit. Second: 50 s"
+      ],
+      ans: 2,
+      why: "12,500 × 20 ns = 0.25 ms; four digits take 1 ms, so 1 kHz refresh. 50,000,000 × 20 ns = 1.000 s. That is why gate = exact 4.000 s and change = exact 2.000 s in simulation."
+    },
+    {
+      cat: "Clock & timing maths",
+      q: "A common viva trap: how much time is 25,000,000 cycles at 50 MHz?",
+      opts: [
+        "1 second",
+        "2 seconds",
+        "25 seconds",
+        "0.5 second (2 Hz) — 1 second needs the full 50,000,000 cycles"
+      ],
+      ans: 3,
+      why: "25,000,000 / 50,000,000 = 0.5 s. Halving the count halves the time. This design uses SECOND_LAST = 49999999, i.e. 50,000,000 cycles, for a true 1-second pulse."
+    },
+    {
+      cat: "Clock & timing maths",
+      q: "Why does timer_clock only count while timer_enable is 1, and clear on accept?",
+      opts: [
+        "So the 1-second counting starts fresh from zero when the gate state begins — the phase is restarted, which is what makes the gate exactly 4.000 s instead of somewhere between 3 and 4 s",
+        "To save power",
+        "Because the counter cannot count in s2",
+        "So the display scan stays in step"
+      ],
+      ans: 0,
+      why: "timer_enable = (cs == s4 || cs == s5) and timer_clear fires on accept. A free-running 1 Hz pulse could arrive just after entering s4 and shorten the gate; restarting the phase on entry removes that error."
+    },
+    {
+      cat: "Datapath · money, BCD, display",
+      q: "A Truck (fee 40) pays with 50. By how much do revenue and vehicles increase, and what is the change?",
+      opts: [
+        "Revenue +50, vehicles +1, change 10",
+        "Revenue +40 (the fee only), vehicles +1, change 10 — the extra 10 goes back to the driver, it is not earning",
+        "Revenue +10, vehicles +1, change 40",
+        "Revenue does not change until the next vehicle"
+      ],
+      ans: 1,
+      why: "On accept, rev_ns = revenue + fee and veh_ns = vehicles + 1. Revenue me fee add hoti hai, paid nahi — change wapas jata hai, kamai sirf fee hai."
+    },
+    {
+      cat: "Datapath · money, BCD, display",
+      q: "The comparator is enough = (paid >= fee). Why >= and not > ?",
+      opts: [
+        ">= uses fewer logic cells",
+        "> would make the gate open faster",
+        "Exact payment must be accepted: with >, a Car paying exactly 15 for a 15 fee would stay underpaid forever",
+        "There is no difference"
+      ],
+      ans: 2,
+      why: "comparator8 gives ge = (a >= b). Bike paying 5, Car paying 10 + 5 — exact payment passes, change = 0, and s5 still shows 00 for 2 seconds."
+    },
+    {
+      cat: "Datapath · money, BCD, display",
+      q: "change is computed as: assign change = enough ? (paid - fee) : 0. Why the enough condition?",
+      opts: [
+        "To make change show faster",
+        "Because subtraction is not allowed in Verilog",
+        "To hide the change from the driver",
+        "If paid < fee, paid - fee in 8-bit wraps around to a big wrong number (e.g. 10 - 15 = 251). The condition forces change to 0 until payment is enough"
+      ],
+      ans: 3,
+      why: "Unsigned 8-bit subtraction wraps modulo 256. The ternary (condition ? value : 0) gates the subtractor output so an underpayment never shows a fake change like 251."
+    },
+    {
+      cat: "Datapath · money, BCD, display",
+      q: "Revenue is 115, then later 255. What does the 2-digit display show, and what is inside the register?",
+      opts: [
+        "Display shows 15, then 55 (value mod 100) because each value gets only 2 digits; the 8-bit register itself holds the full 115 / 255, and wraps around modulo 256 after 255 (e.g. revenue 255 + 15 becomes 14; vehicles 255 + 1 becomes 0)",
+        "Display shows 115 using three digits",
+        "The plaza stops at revenue 99",
+        "Display shows 115 and the register is 16-bit"
+      ],
+      ans: 0,
+      why: "binary_to_bcd2 shows value modulo 100 — that is a display limit, not a bug. Money and count registers are 8-bit, so they wrap after 255; fine at demo scale, a bigger system would widen them."
+    },
+    {
+      cat: "Datapath · money, BCD, display",
+      q: "How does binary_to_bcd2 split a value into tens and ones without a divider?",
+      opts: [
+        "With the double-dabble shift-and-add-3 method",
+        "First subtract 200 or 100 if needed (mod-100), then subtract 10 again and again, counting how many times — that count is tens, what is left is ones. Subtraction hardware is cheap, division hardware is expensive",
+        "It stores every value in a look-up table",
+        "The 7-segment display understands binary directly"
+      ],
+      ans: 1,
+      why: "BCD means each decimal digit in 4 bits, because the segment decoder needs one digit 0–9 at a time. Repeated subtraction gives tens and ones with simple logic — no divider, no double-dabble in this design."
+    },
+    {
+      cat: "Datapath · money, BCD, display",
+      q: "How do all 4 display digits appear lit at once when they share one set of segment lines?",
+      opts: [
+        "All four are wired in parallel and show the same digit",
+        "The FPGA stores light in the segments",
+        "Multiplexing: sevenseg_driver enables one digit at a time (anodes are active-low, e.g. an = 1110 for right-ones), switching every 0.25 ms. Each digit refreshes 1,000 times per second, so the eye sees all four steady — and far fewer pins are needed",
+        "Each digit has its own hidden segment pins"
+      ],
+      ans: 2,
+      why: "Scan order: right ones, right tens, left ones, left tens, driven by p_scan. dp = 1 means decimal point OFF, because the display is active-low: 0 = segment ON."
+    },
+    {
+      cat: "UCF & ISE flow",
+      q: "In this design seg[6:0] = {a,b,c,d,e,f,g}, active-low. What is the UCF trap?",
+      opts: [
+        "There is no trap, any UCF works",
+        "The UCF must use seg[7:0] with dp inside it",
+        "Segments must be active-high in the UCF",
+        "The old design's UCF (seg<0> = CA … seg<6> = CG, seg<7> = DP) has the bit order reversed for this code — using it garbles every digit and leaves dp unconstrained. Use the corrected UCF: seg<6> = E14 (a), seg<5> = G13 (b), seg<4> = N15 (c), seg<3> = P15 (d), seg<2> = R16 (e), seg<1> = F13 (f), seg<0> = N16 (g), dp = P16"
+      ],
+      ans: 3,
+      why: "seg[6] is segment a and seg[0] is segment g in bcd_decoder, so the pins must follow that order. 0 = segment ON (active-low). Garbled digits with a working FSM almost always mean this UCF order is wrong."
+    },
+    {
+      cat: "UCF & ISE flow",
+      q: "How many board signals does the corrected UCF constrain, and where is the clock?",
+      opts: [
+        "33 signals — clk, sw[7:0], btn[3:0], led[7:0], an[3:0], seg[6:0], dp — with clk on pin T9 and a 20 ns period constraint (50 MHz)",
+        "20 signals, clk on F12",
+        "33 signals, but clk needs no pin because it is internal",
+        "Only the LEDs and switches need pins"
+      ],
+      ans: 0,
+      why: "1 + 8 + 4 + 8 + 4 + 7 + 1 = 33, no duplicates. NET clk LOC = T9 is the board oscillator, and the TIMESPEC PERIOD 20 ns lets the tools check the design meets 50 MHz timing."
+    },
+    {
+      cat: "UCF & ISE flow",
+      q: "Setting up the ISE project: which device, which files, which top module?",
+      opts: [
+        "Any device; add every .v file from the old design; top = Top_Module",
+        "Spartan-3, XC3S200, package FT256 (speed grade as printed on the board — ask sir if unsure, do not guess); add only the one file top_toll_plaza.v (all 19 modules are in it) plus the corrected UCF; set top module = top_toll_plaza",
+        "Virtex-7; add the UCF only; top = control_fsm",
+        "Spartan-6; add top_toll_plaza.v; top = datapath"
+      ],
+      ans: 1,
+      why: "Wrong top module or old extra files are a classic lab failure. One .v file, corrected UCF, top_toll_plaza as top — then Check Syntax before going further."
+    },
+    {
+      cat: "UCF & ISE flow",
+      q: "What is the correct order from source code to a running board?",
+      opts: [
+        "Program with iMPACT first, synthesize later if it fails",
+        "Copy the .v file to the board on a USB stick",
+        "Check Syntax → Synthesize (XST, read warnings — especially any reset_conditioner warning) → Implement Design (Translate, Map, Place & Route — UCF pins checked here) → Generate Programming File (.bit) → program via iMPACT → press BTN3, display should read 00 | 00",
+        "Run simulation, which programs the FPGA directly"
+      ],
+      ans: 2,
+      why: "Each step catches a different class of error: syntax, synthesis warnings, pin/placement problems, then the bitstream. After programming, BTN3 reset and the 5 test cases confirm the board behaves like the simulation."
+    },
+    {
+      cat: "UCF & ISE flow",
+      q: "Why are DEBOUNCE_LAST, SCAN_LAST and SECOND_LAST parameters instead of fixed numbers inside the modules?",
+      opts: [
+        "Parameters make the FPGA run faster",
+        "They set the vehicle fees",
+        "They are unused leftovers",
+        "A parameter can be overridden from outside — in simulation the testbench shrinks them so a 4-second gate does not need 200 million cycles, while the board build uses the real values. A localparam (like state codes s0–s5) is fixed inside the module"
+      ],
+      ans: 3,
+      why: "Parameter = bahir se badla ja sakta hai, localparam = andar fixed hai. Same RTL is tested in simulation and built for hardware — only the time constants change. Simulation result: 52/52 checks passed."
+    },
+    {
+      cat: "Worked examples & test cases",
+      q: "Test case: Bike, fee 5, driver pays exactly 5. Expected result?",
+      opts: [
+        "Gate opens 4 s, change 0 shown 2 s, statistics (SW4 = 1) read 01 | 05",
+        "Alarm ON because change must be positive",
+        "Gate opens, revenue +0",
+        "Machine waits for a second coin"
+      ],
+      ans: 0,
+      why: "paid (5) >= fee (5), so accept fires: revenue +5, vehicles +1, change = 0. Exact payment still goes through s4 and s5 — no state is skipped."
+    },
+    {
+      cat: "Worked examples & test cases",
+      q: "Test case: Car, fee 15. Driver inserts 10, then 5. Walk through it.",
+      opts: [
+        "First coin opens the gate; second coin is change",
+        "After 10: s3 finds 10 < 15, alarm LD1 ON, back to s2 with 10 saved. After +5: paid = 15, enough, gate 4 s, change 0, revenue +15, vehicles +1",
+        "After 10 the machine resets and loses the money",
+        "Both coins are rejected because payment must be one note"
+      ],
+      ans: 1,
+      why: "Underpayment never loses money — paid stays in the register while the alarm waits in s2. The top-up coin clears the alarm (add_payment) and the next s3 check passes."
+    },
+    {
+      cat: "Worked examples & test cases",
+      q: "Test case: Van, fee 25. Driver inserts 20, waits, then inserts 10. Expected result?",
+      opts: [
+        "20 opens the gate; the 10 is refused",
+        "Alarm ON after 20, and the machine is stuck until reset",
+        "After 20: alarm ON, gate closed, waiting in s2. After +10: paid = 30, gate 4 s, change 5 shown in s5, revenue +25, vehicles +1, statistics 01 | 25",
+        "Change 15, revenue +30"
+      ],
+      ans: 2,
+      why: "20 < 25 so no gate yet — that is test case 3 on its own. Topping up to 30 passes the check; change = 30 − 25 = 5, and revenue grows by the 25 fee, not the 30 paid."
+    },
+    {
+      cat: "Worked examples & test cases",
+      q: "Full demo example: Car arrives, driver pays 10 + 10. What shows at each stage?",
+      opts: [
+        "Display 15 | 20 from the start, change 20, revenue +20",
+        "Alarm never turns on because 10 + 10 is planned",
+        "Gate opens after the first 10, change 5",
+        "SW[1:0] = 01, BTN0 → display 15 | 00. Coin 10 selected, BTN1 → 15 | 10 with alarm ON (paisay kam). BTN1 again → paid 20, gate LD0 ON for 4 s, then 15 | 05 change for 2 s. Revenue +15"
+      ],
+      ans: 3,
+      why: "Fee 15 on the left, paid on the right; alarm while paid < fee; s5 switches the right side to change = 20 − 15 = 5. SW4 = 1 afterwards shows vehicles | revenue."
+    },
+    {
+      cat: "Troubleshooting",
+      q: "Demo day: FSM and LEDs work, gate opens on time, but the display digits are garbled/scrambled. First suspect?",
+      opts: [
+        "The UCF segment order — this code needs seg[6] = a … seg[0] = g with the corrected UCF. The old UCF reverses the segments, so digits garble while everything else works. Fix the UCF, not the FSM",
+        "The debouncer is too slow",
+        "Revenue has overflowed",
+        "SW4 is in statistics mode"
+      ],
+      ans: 0,
+      why: "Working logic + scrambled segments = pin mapping. Check seg<6> = E14 (a) down to seg<0> = N16 (g), dp = P16, and that segments are active-low (0 = ON) in bcd_decoder."
+    },
+    {
+      cat: "Troubleshooting",
+      q: "A driver selects the coin AFTER pressing BTN1, and the wrong amount gets added. Why — and what is the correct order?",
+      opts: [
+        "The coin is saved in s1 like the vehicle class, so order does not matter",
+        "The coin value is read live from SW[3:2] at the moment of the insert pulse (payment_mux has no register), so the switches must be set BEFORE pressing BTN1. The vehicle class is the opposite: it is saved in s1, so SW[1:0] can move afterwards",
+        "BTN1 must be held for 4 seconds",
+        "SW[3:2] only works in s5"
+      ],
+      ans: 1,
+      why: "Coin pehle select, phir insert — ulta kiya to purana/galat coin add ho sakta hai. add_payment adds whatever payment_mux shows at that instant."
+    },
+    {
+      cat: "Troubleshooting",
+      q: "Payment inserted but the gate never opens, LD1 alarm is ON and LD[7:5] shows 010. Diagnosis?",
+      opts: [
+        "The board is broken; reprogram it",
+        "SW4 statistics mode is blocking the gate",
+        "The machine is in s2 WAIT_PAYMENT with paid < fee — top up with another coin, and check SW[3:2] coin selection and the fee latched from SW[1:0]. BTN1 only adds money in s2; presses in other states are ignored",
+        "The gate only opens for Trucks"
+      ],
+      ans: 2,
+      why: "The state LEDs are your built-in debugger: 010 + alarm = underpayment loop. 000 stuck would mean BTN0 never registered or BTN3 held; 100 means the gate did open. SW4 never blocks the FSM."
+    },
+    {
+      cat: "Troubleshooting",
+      q: "Board programmed but display completely blank and no LEDs. Sensible check order?",
+      opts: [
+        "Rewrite the FSM with more states",
+        "Increase the debounce time",
+        "Swap the vehicle switches",
+        "Power and programming first (did iMPACT really load the .bit?), BTN3 not held in reset, correct top module top_toll_plaza and clock pin T9 in the UCF. If LEDs later work but display stays blank, suspect an/seg pins and active-low polarity"
+      ],
+      ans: 3,
+      why: "Diagnose outside-in: power → programming → reset → clock → pins. Everything dead points at power/programming/reset/clock; LEDs alive + blank display points at the display path (an, seg, scan pulse)."
+    }
+  ];
+
+  var LETTERS = ["A","B","C","D"];
+  var order = [];      // shuffled options per question: [{text, correct}]
+  var answers = [];    // chosen option index (in shuffled order) per question
+  var current = 0, score = 0, locked = false;
+
+  var $ = function(id){ return document.getElementById(id); };
+  var startScreen=$("startScreen"), quizScreen=$("quizScreen"), resultScreen=$("resultScreen");
+
+  function shuffle(arr){
+    var a = arr.slice();
+    for(var i=a.length-1;i>0;i--){
+      var j = Math.floor(Math.random()*(i+1));
+      var t=a[i]; a[i]=a[j]; a[j]=t;
+    }
+    return a;
+  }
+
+  function startQuiz(){
+    order = QUESTIONS.map(function(q){
+      return shuffle(q.opts.map(function(text,i){ return {text:text, correct:i===q.ans}; }));
+    });
+    answers = new Array(QUESTIONS.length).fill(-1);
+    current = 0; score = 0;
+    startScreen.classList.add("hidden");
+    resultScreen.classList.add("hidden");
+    quizScreen.classList.remove("hidden");
+    $("qTotal").textContent = QUESTIONS.length;
+    renderQuestion();
+    quizScreen.scrollIntoView({behavior:"smooth", block:"start"});
+  }
+
+  function renderQuestion(){
+    locked = false;
+    var q = QUESTIONS[current];
+    $("qNow").textContent = current+1;
+    $("scorePill").textContent = "Score " + score;
+    var pct = Math.round((current/QUESTIONS.length)*100);
+    $("barFill").style.width = pct + "%";
+    $("barWrap").setAttribute("aria-valuenow", pct);
+    $("qCat").textContent = q.cat;
+    $("qText").textContent = q.q;
+    $("explain").className = "explain hidden";
+    $("explain").innerHTML = "";
+    var next = $("nextBtn");
+    next.classList.add("hidden");
+    next.textContent = (current === QUESTIONS.length-1) ? "See my score →" : "Next question →";
+
+    var box = $("opts");
+    box.innerHTML = "";
+    order[current].forEach(function(opt, i){
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "opt";
+      b.innerHTML = '<span class="letter">'+LETTERS[i]+'</span><span class="otext"></span><span class="mark" aria-hidden="true"></span>';
+      b.querySelector(".otext").textContent = opt.text;
+      b.addEventListener("click", function(){ pick(i); });
+      box.appendChild(b);
+    });
+  }
+
+  function pick(i){
+    if(locked) return;
+    locked = true;
+    answers[current] = i;
+    var q = QUESTIONS[current];
+    var chosen = order[current][i];
+    var wasRight = chosen.correct;
+    if(wasRight) score++;
+    $("scorePill").textContent = "Score " + score;
+    var pct = Math.round(((current+1)/QUESTIONS.length)*100);
+    $("barFill").style.width = pct + "%";
+    $("barWrap").setAttribute("aria-valuenow", pct);
+
+    var buttons = $("opts").children;
+    for(var k=0;k<buttons.length;k++){
+      buttons[k].disabled = true;
+      if(order[current][k].correct){
+        buttons[k].classList.add("correct");
+        buttons[k].querySelector(".mark").textContent = "✓";
+      } else if(k === i){
+        buttons[k].classList.add("wrong");
+        buttons[k].querySelector(".mark").textContent = "✗";
+      } else {
+        buttons[k].classList.add("dim");
+      }
+    }
+
+    var ex = $("explain");
+    ex.className = "explain " + (wasRight ? "good" : "bad");
+    ex.innerHTML = '<b class="verdict">' + (wasRight ? "✓ Correct" : "✗ Not quite") + '</b>';
+    ex.appendChild(document.createTextNode(q.why));
+    $("nextBtn").classList.remove("hidden");
+    $("nextBtn").focus({preventScroll:true});
+  }
+
+  function next(){
+    if(current < QUESTIONS.length-1){
+      current++;
+      renderQuestion();
+      quizScreen.scrollIntoView({behavior:"smooth", block:"start"});
+    } else {
+      showResults();
+    }
+  }
+
+  function verdict(pct){
+    if(pct === 100) return ["Perfect score — viva ready. 🏆","Every state, switch and timer correct. You could demo this board and defend it in the viva right now."];
+    if(pct >= 85)  return ["Excellent — gate opens for you. 🟢","You know this controller inside out. A quick look at the review below and there will be nothing left to catch you on."];
+    if(pct >= 65)  return ["Solid pass. ✅","The main flow is clear in your head. Check the questions you missed — they are usually the ones examiners love to ask."];
+    if(pct >= 45)  return ["Getting there — alarm LED is flickering. 🟡","You have the basics, but a few details need work. Read the review, then retake it — the options shuffle each time."];
+    return ["Gate stays closed… for now. 🔴","No stress — read through the answer review below, it explains the whole project as it goes. Then hit retake and watch the score jump."];
+  }
+
+  function showResults(){
+    quizScreen.classList.add("hidden");
+    resultScreen.classList.remove("hidden");
+    var total = QUESTIONS.length;
+    var pct = Math.round((score/total)*100);
+    $("scoreBig").textContent = score + "/" + total;
+    $("scorePct").textContent = pct + "%";
+    var v = verdict(pct);
+    $("verdictLine").textContent = v[0];
+    $("verdictSub").textContent = v[1];
+    $("copiedMsg").textContent = "";
+
+    var ring = $("ringProg");
+    ring.style.stroke = pct >= 65 ? "var(--green)" : (pct >= 45 ? "var(--amber)" : "var(--red)");
+    ring.style.strokeDashoffset = "364.4";
+    requestAnimationFrame(function(){
+      requestAnimationFrame(function(){
+        ring.style.strokeDashoffset = String(364.4 * (1 - score/total));
+      });
+    });
+
+    var list = $("reviewList");
+    list.innerHTML = "";
+    QUESTIONS.forEach(function(q, qi){
+      var mine = order[qi][answers[qi]];
+      var right = order[qi].filter(function(o){ return o.correct; })[0];
+      var ok = mine && mine.correct;
+      var div = document.createElement("div");
+      div.className = "ritem";
+      var html = '<p class="rq"><span class="n">Q'+(qi+1)+'</span><span class="qtext"></span>' +
+                 '<span class="badge '+(ok?"ok":"no")+'">'+(ok?"Correct":"Missed")+'</span></p>';
+      html += '<p class="rans">Your answer: <span class="'+(ok?"yours-good":"yours-bad")+'"></span></p>';
+      if(!ok) html += '<p class="rans">Correct answer: <span class="right"></span></p>';
+      html += '<p class="why"></p>';
+      div.innerHTML = html;
+      div.querySelector(".qtext").textContent = q.q;
+      div.querySelector(ok ? ".yours-good" : ".yours-bad").textContent = mine ? mine.text : "—";
+      if(!ok) div.querySelector(".right").textContent = right.text;
+      div.querySelector(".why").textContent = q.why;
+      list.appendChild(div);
+    });
+
+    resultScreen.scrollIntoView({behavior:"smooth", block:"start"});
+  }
+
+  $("startBtn").addEventListener("click", startQuiz);
+  $("restartBtn").addEventListener("click", startQuiz);
+  $("nextBtn").addEventListener("click", next);
+  $("copyBtn").addEventListener("click", function(){
+    var total = QUESTIONS.length;
+    var pct = Math.round((score/total)*100);
+    var text = "I scored " + score + "/" + total + " (" + pct + "%) on the DLD Automated Toll Plaza Controller quiz! 🚗";
+    function done(){ $("copiedMsg").textContent = "Score copied — paste it anywhere to share. ✓"; }
+    function fail(){ $("copiedMsg").textContent = text; }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(done, fail);
+    } else {
+      var ta = document.createElement("textarea");
+      ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); done(); } catch(e){ fail(); }
+      document.body.removeChild(ta);
+    }
+  });
+
+  document.addEventListener("keydown", function(e){
+    if(quizScreen.classList.contains("hidden")) return;
+    if(e.metaKey || e.ctrlKey || e.altKey) return;
+    var k = e.key.toLowerCase();
+    if(!locked){
+      var idx = ["1","2","3","4"].indexOf(k);
+      if(idx === -1) idx = ["a","b","c","d"].indexOf(k);
+      if(idx >= 0 && idx < order[current].length){ pick(idx); e.preventDefault(); }
+    } else if(k === "enter" || k === " "){
+      // Only advance when focus is not on an option button (avoid double-trigger)
+      if(document.activeElement === $("nextBtn") || document.activeElement === document.body){
+        next(); e.preventDefault();
+      }
+    }
+  });
+})();
+</script>
+</body>
+</html>
